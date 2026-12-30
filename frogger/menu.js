@@ -1,6 +1,6 @@
 const MENU_ACTION = { NONE: 'NONE', PLAY: 'PLAY' }
 
-const DOCS_URL = 'https://github.com/ShryhakAkizuki/Frogger-Visual_Computing_2026-II'
+const DOCS_URL = 'https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II'
 const CREDITS = [
   'OSCAR RIVEROS PEREZ',
   'CAMILO LONDOÑO MORENO',

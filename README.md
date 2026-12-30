@@ -156,9 +156,9 @@ Cosas del juego original que no se hicieron porque el proyecto cubre solo el pri
 
 ## Créditos
 
-| Integrante                           | GitHub                                              |
-| ------------------------------------ | --------------------------------------------------- |
-| Oscar Leonardo Riveros Perez         | [ShryhakAkizuki](https://github.com/ShryhakAkizuki) |
-| Camilo Londoño Moreno                | [CamiloLM](https://github.com/CamiloLM)             |
-| Omar Nicolas Guerrero Guerrero       | [camisabo](https://github.com/camisabo)             |
-| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar)                 |
+| Integrante                           | GitHub                                            |
+| ------------------------------------ | ------------------------------------------------- |
+| Oscar Leonardo Riveros Perez         | [KouzouAkizuki](https://github.com/KouzouAkizuki) |
+| Camilo Londoño Moreno                | [CamiloLM](https://github.com/CamiloLM)           |
+| Omar Nicolas Guerrero Guerrero       | [camisabo](https://github.com/camisabo)           |
+| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar)               |

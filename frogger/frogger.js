@@ -16,6 +16,7 @@ function setup() {
   noSmooth()
   fitCanvas()
   game = new Game()
+  if (new URLSearchParams(window.location.search).has('debug')) window.__game = game
 }
 
 function draw() {

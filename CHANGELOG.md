@@ -8,7 +8,21 @@ versionado sigue [SemVer](https://semver.org/lang/es/).
 
 ### Added
 
+- Suite de pruebas con el runner nativo de Node (`node:test`): 156 casos unitarios e
+  de integración, con un harness de sandbox `vm` que carga la lógica del juego sin
+  navegador (`test/helpers/harness.js`).
+- `npm run test:coverage` con umbral mínimo por archivo
+  ([`scripts/coverage.mjs`](scripts/coverage.mjs)); el informe nativo de Node no ve el
+  código cargado en un contexto `vm`.
+- Etiquetas `@fast` en las pruebas de bordes y regresiones, filtrables con
+  `npm run test:fast`.
+- Documentación de las pruebas en [`test/README.md`](test/README.md).
 - (próximas entradas: rana hembra, niveles 2+, pausa y silenciar)
+
+### Fixed
+
+- Comentario explicativo en el `catch` de `saveHighScore()`, que ESLint señalaba como
+  bloque vacío sin documentar.
 
 ## [1.0.0] - 2026-XX-XX
 

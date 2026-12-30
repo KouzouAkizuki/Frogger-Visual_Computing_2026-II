@@ -72,15 +72,22 @@ Abrir http://localhost:8000
 npm ci
 npm run lint           # ESLint
 npm run format:check   # Prettier
-npm test               # unit + integration (node:test)
-npm run test:coverage  # con cobertura V8
+npm test               # 159 pruebas: unitarias + integración (node:test)
+npm run test:fast      # solo las de bordes y regresiones (@fast)
+npm run test:coverage  # cobertura por archivo, con umbral mínimo
 npm run e2e            # Playwright (requiere npx playwright install chromium)
 ```
+
+Las pruebas no necesitan navegador: [`test/helpers/harness.js`](test/helpers/harness.js)
+carga la lógica del juego en un sandbox `vm` de Node con stubs de p5.js, del audio y del
+`localStorage`. Los detalles del harness están en [`test/README.md`](test/README.md).
 
 ## Estructura
 
 ```
 frogger/    código del juego (index.html y los scripts)
+test/       pruebas unitarias e integración + el harness de sandbox
+scripts/    utilidades de desarrollo (medición de cobertura)
 images/     sprites
 music/      música y efectos de sonido
 docs/       documentación

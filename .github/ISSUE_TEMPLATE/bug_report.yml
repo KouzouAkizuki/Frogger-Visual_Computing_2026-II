@@ -1,0 +1,31 @@
+name: Reporte de bug
+description: Reportar un error en el juego
+labels: [bug]
+body:
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema operativo y navegador
+      placeholder: "Windows 11 + Chrome 131 / Ubuntu 24.04 + Firefox 133"
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      placeholder: "1. Abrir el juego, 2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamiento esperado vs. real
+    validations:
+      required: true
+  - type: checkboxes
+    id: verificaciones
+    attributes:
+      label: Verificaciones
+      options:
+        - label: Lo probé en Windows y en Linux
+        - label: Adjunté captura o trace (si es visual)

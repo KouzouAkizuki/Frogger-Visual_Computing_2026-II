@@ -1,16 +1,32 @@
-# Frogger - Visual Computing 2026-II
+# Frogger — Visual Computing 2026-II
 
-Recreación del juego [Frogger](https://en.wikipedia.org/wiki/Frogger) en el navegador, con JavaScript y la libreria p5.js. Proyecto forma parte del de curso Computación Visual (2026-II).
+[![CI](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/ci.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/ci.yml)
+[![E2E](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/e2e.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/e2e.yml)
+[![Deploy](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/deploy-pages.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![p5.js](https://img.shields.io/badge/p5.js-1.5.0-ED225D)](frogger/libraries/p5.min.js)
+
+Recreación del juego Frogger para navegador, en JavaScript vanilla con p5.js 1.5.0.
+Sin dependencias de runtime, sin bundler: se sirve como sitio estático y funciona en
+Windows, Linux y macOS con cualquier servidor HTTP.
+
+**🎮 Jugar en línea:** https://kouzouakizuki.github.io/Frogger-Visual_Computing_2026-II/
 
 ![Pantalla del juego](Frogger_game.png)
 
-## Cómo jugar
+## Características
 
-| Tecla | Acción |
-|---|---|
-| Flechas / `W` `A` `S` `D` | Mover la rana (y el cursor del menú) |
-| `Enter` | Elegir una opción |
+- Nivel completo del arcade: 13 filas, 5 metas, mosca bonus, tortugas que se hunden.
+- Máquina de estados de partida (MENU → PLAYING → DYING → WON/GAME_OVER) auditable en un solo sitio.
+- Arquitectura polimórfica: `Game` no conoce los tipos de fila (contrato cerrado `FROG_RESULT`).
+- Récord persistente en `localStorage`; audio con `<audio>` nativo (sin p5.sound).
+- Pixel art nítido: canvas 224×256 ampliado por factor entero vía CSS.
+- CI multiplataforma (Windows + Linux), pruebas unitarias/integración/E2E y cobertura.
 
+## Requisitos
+
+- Navegador moderno (Chrome, Firefox, Edge) con JavaScript habilitado.
+- Para desarrollo: Python 3 (o Node 20+ para las pruebas).
 
 ## Ejecutar en local
 
@@ -36,9 +52,27 @@ npx serve .
 
 Abrir http://localhost:8000
 
-## Jugar en linea
+## Jugar en línea
 
-[Enlace de juego - click aquí](https://shryhakakizuki.github.io/Frogger-Visual_Computing_2026-II/)
+[Enlace de juego - click aquí](https://kouzouakizuki.github.io/Frogger-Visual_Computing_2026-II/)
+
+## Cómo jugar
+
+| Tecla | Acción |
+|---|---|
+| Flechas / `W` `A` `S` `D` | Mover la rana (y el cursor del menú) |
+| `Enter` | Elegir una opción |
+
+## Pruebas
+
+```bash
+npm ci
+npm run lint           # ESLint
+npm run format:check   # Prettier
+npm test               # unit + integration (node:test)
+npm run test:coverage  # con cobertura V8
+npm run e2e            # Playwright (requiere npx playwright install chromium)
+```
 
 ## Estructura
 

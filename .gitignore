@@ -12,3 +12,7 @@ CLAUDE.md
 .claude/
 FroggerAssets.png
 FroggerTable.png
+
+.env
+.env/
+.env/*

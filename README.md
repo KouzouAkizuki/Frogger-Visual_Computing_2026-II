@@ -14,12 +14,27 @@ Recreación del juego [Frogger](https://en.wikipedia.org/wiki/Frogger) en el nav
 
 ## Ejecutar en local
 
-No hay dependencias ni paso de compilación: p5.js ya está en `frogger/libraries/`. Solo hay que servir la carpeta del repositorio con cualquier servidor estático (abrir `./frogger/index.html` con `file://` no sirve, porque el navegador bloquea la carga de sprites y sonidos):
+No hay dependencias ni paso de compilación: p5.js ya está en `frogger/libraries/`. Solo hay
+que servir la carpeta del repositorio con cualquier servidor estático (abrir
+`./frogger/index.html` con `file://` no sirve, porque el navegador bloquea la carga de
+sprites y sonidos):
 
+Windows (PowerShell o cmd):
+```bash
+python -m http.server 8000
+```
+
+Linux/macOS:
 ```bash
 python3 -m http.server 8000
-# abrir http://localhost:8000
 ```
+
+Alternativa sin Python (Node):
+```bash
+npx serve .
+```
+
+Abrir http://localhost:8000
 
 ## Jugar en linea
 

@@ -16,3 +16,11 @@ FroggerTable.png
 .env
 .env/
 .env/*
+
+node_modules/
+coverage/
+playwright-report/
+test-results/
+dist/
+*.log
+npm-debug.log*

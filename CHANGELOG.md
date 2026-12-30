@@ -7,11 +7,13 @@ versionado sigue [SemVer](https://semver.org/lang/es/).
 ## [Unreleased]
 
 ### Added
+
 - (próximas entradas: rana hembra, niveles 2+, pausa y silenciar)
 
 ## [1.0.0] - 2026-XX-XX
 
 ### Added
+
 - Primer nivel completo y jugable: 13 filas, 5 metas, mosca bonus, tortugas que se hunden.
 - Pantalla de título con menú (JUGAR / CREDITOS / DOCUMENTACION) y cursor-rana.
 - HUD con 1-UP, HI-SCORE, vidas y barra de tiempo con aviso.

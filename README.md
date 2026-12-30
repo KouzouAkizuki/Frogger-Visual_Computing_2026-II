@@ -36,16 +36,19 @@ que servir la carpeta del repositorio con cualquier servidor estático (abrir
 sprites y sonidos):
 
 Windows (PowerShell o cmd):
+
 ```bash
 python -m http.server 8000
 ```
 
 Linux/macOS:
+
 ```bash
 python3 -m http.server 8000
 ```
 
 Alternativa sin Python (Node):
+
 ```bash
 npx serve .
 ```
@@ -58,10 +61,10 @@ Abrir http://localhost:8000
 
 ## Cómo jugar
 
-| Tecla | Acción |
-|---|---|
+| Tecla                     | Acción                               |
+| ------------------------- | ------------------------------------ |
 | Flechas / `W` `A` `S` `D` | Mover la rana (y el cursor del menú) |
-| `Enter` | Elegir una opción |
+| `Enter`                   | Elegir una opción                    |
 
 ## Pruebas
 
@@ -85,27 +88,27 @@ docs/       documentación
 
 Los scripts de `frogger/` estan organizados de la siguiente forma:
 
-| Archivo | Qué contiene |
-|---|---|
-| `constants.js` | Medidas, tiempos, colores y puntos |
-| `sprites.js`, `audio.js`, `storage.js` | Imágenes y texto, sonido y guardado del record |
-| `entities.js` | Carros, troncos y tortugas |
-| `frog.js` | La rana |
-| `lanes.js` | Las filas del tablero y sus reglas |
-| `menu.js` | Pantalla de título y créditos |
-| `game.js` | La partida: estados, puntos, vidas y colisiones |
-| `frogger.js` | Conexión con p5.js y teclado |
+| Archivo                                | Qué contiene                                    |
+| -------------------------------------- | ----------------------------------------------- |
+| `constants.js`                         | Medidas, tiempos, colores y puntos              |
+| `sprites.js`, `audio.js`, `storage.js` | Imágenes y texto, sonido y guardado del record  |
+| `entities.js`                          | Carros, troncos y tortugas                      |
+| `frog.js`                              | La rana                                         |
+| `lanes.js`                             | Las filas del tablero y sus reglas              |
+| `menu.js`                              | Pantalla de título y créditos                   |
+| `game.js`                              | La partida: estados, puntos, vidas y colisiones |
+| `frogger.js`                           | Conexión con p5.js y teclado                    |
 
 ## Documentación
 
 La documentación está en [`docs/`](docs/), organizada por temas:
 
-| Documento | Contenido |
-|---|---|
-| [docs/TABLERO.md](docs/TABLERO.md) | Dimensiones del tablero y del HUD, tabla de filas, patrones de entidades y validación |
-| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Archivos y componentes, diagramas de clases y estados, flujo de un frame (Mermaid) |
-| [docs/REGLAS.md](docs/REGLAS.md) | Reglas de juego, puntuación, timer y entrada por teclado |
-| [docs/DISEÑO.md](docs/DISEÑO.md) | Decisiones de diseño y sus motivos |
+| Documento                                    | Contenido                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [docs/TABLERO.md](docs/TABLERO.md)           | Dimensiones del tablero y del HUD, tabla de filas, patrones de entidades y validación |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Archivos y componentes, diagramas de clases y estados, flujo de un frame (Mermaid)    |
+| [docs/REGLAS.md](docs/REGLAS.md)             | Reglas de juego, puntuación, timer y entrada por teclado                              |
+| [docs/DISEÑO.md](docs/DISEÑO.md)             | Decisiones de diseño y sus motivos                                                    |
 
 ## Estado
 
@@ -146,9 +149,9 @@ Cosas del juego original que no se hicieron porque el proyecto cubre solo el pri
 
 ## Créditos
 
-| Integrante | GitHub |
-|---|---|
-| Oscar Leonardo Riveros Perez | [ShryhakAkizuki](https://github.com/ShryhakAkizuki) |
-| Camilo Londoño Moreno | [CamiloLM](https://github.com/CamiloLM) |
-| Omar Nicolas Guerrero Guerrero | [camisabo](https://github.com/camisabo) |
-| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar) |
+| Integrante                           | GitHub                                              |
+| ------------------------------------ | --------------------------------------------------- |
+| Oscar Leonardo Riveros Perez         | [ShryhakAkizuki](https://github.com/ShryhakAkizuki) |
+| Camilo Londoño Moreno                | [CamiloLM](https://github.com/CamiloLM)             |
+| Omar Nicolas Guerrero Guerrero       | [camisabo](https://github.com/camisabo)             |
+| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar)                 |

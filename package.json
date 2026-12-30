@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "frogger-visual-computing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recreación de Frogger en el navegador con p5.js 1.5.0 — Visual Computing 2026-II",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint frogger",
+    "lint:fix": "eslint frogger --fix",
+    "format:check": "prettier --check \"frogger/**/*.js\" \"docs/**/*.md\" \"*.md\"",
+    "format": "prettier --write \"frogger/**/*.js\" \"docs/**/*.md\" \"*.md\"",
+    "test": "node --test test/unit",
+    "test:fast": "node --test --test-name-pattern=\"fast\" test/unit",
+    "test:integration": "node --test test/integration",
+    "test:all": "node --test test/unit test/integration",
+    "test:coverage": "node --test --experimental-test-coverage test/unit test/integration",
+    "e2e": "playwright test",
+    "e2e:fast": "playwright test --grep @fast",
+    "serve": "python -m http.server 8000",
+    "check:assets": "bash scripts/check-assets.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0",
+    "prettier": "^3.3.0",
+    "@playwright/test": "^1.48.0"
+  }
+}

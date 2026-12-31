@@ -2,9 +2,8 @@
 
 import { defineConfig } from '@playwright/test'
 
-const PYTHON = process.platform === 'win32' ? 'python' : 'python3'
-
-const PUERTO = process.env.E2E_PORT ? Number(process.env.E2E_PORT) : 8021
+const SERVIDOR = process.env.E2E_SERVER || 'node scripts/e2e-server.mjs'
+const PUERTO = process.env.E2E_PORT ? Number(process.env.E2E_PORT) : 8031
 
 export default defineConfig({
   testDir: 'test/e2e',
@@ -16,8 +15,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: `${PYTHON} -m http.server ${PUERTO}`,
+    command: `${SERVIDOR} ${PUERTO}`,
     url: `http://localhost:${PUERTO}/frogger/`,
     reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
   },
 })

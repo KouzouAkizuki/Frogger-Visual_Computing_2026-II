@@ -19,6 +19,7 @@ FroggerTable.png
 
 node_modules/
 coverage/
+coverage-tmp/
 playwright-report/
 test-results/
 dist/

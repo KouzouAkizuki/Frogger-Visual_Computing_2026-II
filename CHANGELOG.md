@@ -24,7 +24,7 @@ versionado sigue [SemVer](https://semver.org/lang/es/).
 - Comentario explicativo en el `catch` de `saveHighScore()`, que ESLint señalaba como
   bloque vacío sin documentar.
 
-## [1.0.0] - 2026-XX-XX
+## [1.0.0] - 2026-12-30
 
 ### Added
 

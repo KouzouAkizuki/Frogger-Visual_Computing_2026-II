@@ -15,5 +15,6 @@ function saveHighScore(score) {
   try {
     localStorage.setItem(HIGH_SCORE_KEY, score)
   } catch {
+    // El almacenamiento puede estar bloqueado (modo privado, permisos): no propagamos el error.
   }
 }

@@ -19,6 +19,13 @@ class Frog {
     this.deathFrames = 0
   }
 
+  /**
+   * Intenta mover la rana una celda en la dirección indicada. Solo se puede
+   * mover si está viva y no está en pleno salto; la posición se actualiza de
+   * inmediato y el salto solo anima el sprite.
+   * @param {{x: number, y: number}} direction - Vector unitario (DIRECTIONS.*).
+   * @returns {boolean} true si el salto se ejecutó (Game reproduce "Hop").
+   */
   move(direction) {
     if (!this.alive || this.isJumping()) return false
 
@@ -73,6 +80,13 @@ class Frog {
     return floor((this.position.y + this.size / 2) / CELL)
   }
 
+  /**
+   * Caja de colisión de la rana, encogida por defecto 2px por lado para que los
+   * choques con vehículos se sientan justos. La usan RoadLane.checkFrog() y
+   * rectsOverlap().
+   * @param {number} [margin=2] - Píxeles de margen por lado.
+   * @returns {{x: number, y: number, w: number, h: number}}
+   */
   hitbox(margin = 2) {
     return {
       x: this.position.x + margin,
@@ -82,6 +96,11 @@ class Frog {
     }
   }
 
+  /**
+   * Sprite que representa a la rana en el frame actual: animación de muerte si
+   * está muerta, si no el de salto o el de reposo según la orientación.
+   * @returns {string} Nombre del sprite (clave de SPRITES).
+   */
   sprite() {
     if (!this.alive) {
       const frames = DEATH_SPRITES[this.deathCause]

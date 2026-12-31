@@ -192,6 +192,11 @@ class Game {
     this.setState(GAME_STATES.MENU)
   }
 
+  /**
+   * Cambia el estado de la partida y reinicia el contador de frames del estado.
+   * @param {string} next - Estado destino (GAME_STATES.*).
+   * @returns {void}
+   */
   setState(next) {
     this.state = next
     this.stateFrames = 0
@@ -204,6 +209,11 @@ class Game {
     else if (this.isOver()) playMusic('GameOver', false)
   }
 
+  /**
+   * Aplica una entrada del jugador a la partida según el estado actual.
+   * @param {string} input - Uno de INPUT.UP/DOWN/LEFT/RIGHT/SELECT/OTHER.
+   * @returns {void}
+   */
   handleInput(input) {
     if (this.state == GAME_STATES.MENU) {
       if (this.menu.handleInput(input) == MENU_ACTION.PLAY) this.startGame()
@@ -215,6 +225,12 @@ class Game {
     }
   }
 
+  /**
+   * Avanza la partida un frame. Invariante: mientras el estado sea PLAYING,
+   * updatePlaying() ejecuta tickTimer → awardRowPoints → checkCollisions →
+   * lanes.update → frog.update, en ese orden.
+   * @returns {void}
+   */
   update() {
     this.stateFrames++
     if (this.isOver() && this.stateFrames >= END_SCREEN_FRAMES) {
@@ -276,6 +292,12 @@ class Game {
     }
   }
 
+  /**
+   * Suma puntos al marcador, persiste el récord si se supera y concede la vida
+   * extra una única vez al alcanzar EXTRA_LIFE_SCORE.
+   * @param {number} points - Puntos a sumar (puede ser 0).
+   * @returns {void}
+   */
   addScore(points) {
     this.score += points
     if (this.score > this.highScore) {
@@ -371,6 +393,12 @@ class Game {
     }
   }
 
+  /**
+   * Mata a la rana con la causa indicada, reproduce el sonido correspondiente y
+   * pasa la partida a DYING. Única ruta hacia la animación de muerte.
+   * @param {string} cause - FROG_DEATH.ROAD | WATER | TIME.
+   * @returns {void}
+   */
   killFrog(cause) {
     this.frog.die(cause)
     playSound(DEATH_SOUNDS[cause])

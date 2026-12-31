@@ -30,6 +30,12 @@ class Lane {
     throw new Error('Lane.drawBackground() debe implementarse en la subclase')
   }
 
+  /**
+   * Regla de la fila para la rana. Contrato cerrado: Game solo conoce
+   * FROG_RESULT y nunca inspecciona el estado interno de la fila.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE | HOME | WIN
+   */
   checkFrog(frog) {
     return FROG_RESULT.OK
   }
@@ -42,6 +48,12 @@ class Lane {
     return 0
   }
 
+  /**
+   * Devuelve la entidad que transporta a la rana, o null si ninguna la cubre.
+   * En la base no hay plataformas: la rana nunca monta nada.
+   * @param {Frog} frog
+   * @returns {(Log|null)}
+   */
   rideFor(frog) {
     return null
   }
@@ -63,6 +75,15 @@ class Lane {
     }
   }
 
+  /**
+   * Valida que el patrón sea construible: loopCells debe cubrir la pista más la
+   * entidad más ancha (para el wrap) y ninguna entidad puede salirse de la pista
+   * ni solaparse con la siguiente tras ordenarlas por x.
+   * @param {number} loopCells - Celdas del bucle de entities de la fila.
+   * @param {Array<{x: number, w: number}>} pattern - Entradas del patrón.
+   * @returns {void}
+   * @throws {Error} Si el patrón es inválido (fila mal definida).
+   */
   validatePattern(loopCells, pattern) {
     const widest = Math.max(...pattern.map((e) => e.w))
     if (loopCells < COLS + widest)
@@ -147,6 +168,13 @@ class HomeLane extends Lane {
     }
   }
 
+  /**
+   * Regla de la fila de metas: si el centro de la rana cae en un hueco libre lo
+   * ocupa (HOME, o WIN al llenar el quinteto); fuera de un hueco o en uno ya
+   * ocupado, muere. Concede el bonus de la mosca si estaba presente.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.DIE | HOME | WIN
+   */
   checkFrog(frog) {
     const hole = this.holeAt(frog.centerX())
     if (hole == -1 || this.filled[hole]) return FROG_RESULT.DIE
@@ -211,6 +239,12 @@ class RoadLane extends Lane {
     this.fillRow(COLORS.ROAD)
   }
 
+  /**
+   * Regla de la fila de tráfico: la rana muere si su hitbox solapa cualquier
+   * vehículo; si no, la fila la deja pasar.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE
+   */
   checkFrog(frog) {
     for (const vehicle of this.entities) {
       if (rectsOverlap(frog.hitbox(), vehicle.bounds())) return FROG_RESULT.DIE
@@ -248,10 +282,22 @@ class RiverLane extends Lane {
     this.fillRow(COLORS.WATER)
   }
 
+  /**
+   * Devuelve la plataforma (tronco o tortuga) que transporta a la rana, o null.
+   * Game lo escribe en frog.ridingLog; el arrastre lo aplica Frog.update().
+   * @param {Frog} frog
+   * @returns {(Log|null)}
+   */
   rideFor(frog) {
     return this.entities.find((log) => log.carries(frog)) || null
   }
 
+  /**
+   * Regla del río: la rana sobrevive solo si monta una plataforma; si cae al
+   * agua (o a un hueco entre troncos), muere por ahogamiento.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE
+   */
   checkFrog(frog) {
     return this.rideFor(frog) ? FROG_RESULT.OK : FROG_RESULT.DIE
   }

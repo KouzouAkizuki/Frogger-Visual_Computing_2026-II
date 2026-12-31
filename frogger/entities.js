@@ -84,19 +84,30 @@ class Turtle extends Log {
 const TURTLE_DIVE_SPRITES = ['turtle_dive_1', 'turtle_dive_2']
 const TURTLE_UNDER = TURTLE_DIVE_SPRITES.length + 1
 
+const DIVE_SEGMENTS = [
+  { frames: () => TURTLE_SURFACE_FRAMES, level: () => 0 },
+  {
+    frames: () => TURTLE_DIVE_FRAMES,
+    level: (t, steps) => 1 + Math.floor((t * steps) / TURTLE_DIVE_FRAMES),
+  },
+  { frames: () => TURTLE_UNDER_FRAMES, level: () => TURTLE_UNDER },
+  {
+    frames: () => TURTLE_DIVE_FRAMES,
+    level: (t, steps) => steps - Math.floor((t * steps) / TURTLE_DIVE_FRAMES),
+  },
+]
+
 class DivingTurtle extends Turtle {
   diveLevel() {
     const steps = TURTLE_DIVE_SPRITES.length
-    const cycle = TURTLE_SURFACE_FRAMES + 2 * TURTLE_DIVE_FRAMES + TURTLE_UNDER_FRAMES
+    const cycle = DIVE_SEGMENTS.reduce((total, seg) => total + seg.frames(), 0)
     let t = this.age % cycle
 
-    if (t < TURTLE_SURFACE_FRAMES) return 0
-    t -= TURTLE_SURFACE_FRAMES
-    if (t < TURTLE_DIVE_FRAMES) return 1 + Math.floor((t * steps) / TURTLE_DIVE_FRAMES)
-    t -= TURTLE_DIVE_FRAMES
-    if (t < TURTLE_UNDER_FRAMES) return TURTLE_UNDER
-    t -= TURTLE_UNDER_FRAMES
-    return steps - Math.floor((t * steps) / TURTLE_DIVE_FRAMES)
+    for (const seg of DIVE_SEGMENTS) {
+      if (t < seg.frames()) return seg.level(t, steps)
+      t -= seg.frames()
+    }
+    return 0
   }
 
   isUnder() {

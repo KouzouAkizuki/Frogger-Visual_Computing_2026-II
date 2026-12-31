@@ -112,6 +112,59 @@ describe('Game.startGame — reset completo', () => {
     assert.equal(s.run('g.lives'), 3)
     assert.equal(s.run('g.score'), 0)
   })
+
+  test('buildLanes() devuelve instancias frescas (sin estado compartido)', () => {
+    const s = enJuego()
+    s.run(`a = buildLanes()`)
+    s.run(`b = buildLanes()`)
+    assert.equal(s.run('a === b'), false)
+    s.run(`a[0].filled[0] = true`)
+    assert.equal(s.run('b[0].filled[0]'), false)
+    const xAntes = s.run('b[1].entities[0].position.x')
+    s.run(`a[1].entities[0].position.x = 123`)
+    assert.equal(s.run('b[1].entities[0].position.x'), xAntes)
+    const tipos = s.run('b.map((l) => l.constructor.name)')
+    assert.deepEqual(
+      [...tipos],
+      [
+        'HomeLane',
+        'RiverLane',
+        'RiverLane',
+        'RiverLane',
+        'RiverLane',
+        'RiverLane',
+        'SafeLane',
+        'RoadLane',
+        'RoadLane',
+        'RoadLane',
+        'RoadLane',
+        'RoadLane',
+        'SafeLane',
+      ],
+    )
+  })
+
+  test('R-2: dos partidas consecutivas empiezan con estado idéntico', () => {
+    const s = enJuego()
+    for (const col of [0, 3]) {
+      ponerFrog(s, 0, col)
+      s.run('g.checkCollisions()')
+    }
+    assert.equal(s.run('g.score') > 0, true)
+    assert.equal(s.run('g.lanes[0].filled.filter(Boolean).length'), 2)
+    s.run('g.startGame()')
+    assert.equal(s.run('g.score'), 0)
+    assert.equal(s.run('g.lives'), 3)
+    assert.equal(s.run('g.extraLifeAwarded'), false)
+    assert.equal(s.run('g.lanes[0].filled.every((f) => f === false)'), true)
+    assert.equal(s.run('g.lanes[0].bonus'), 0)
+    assert.equal(s.run('g.lanes[0].flyHole'), -1)
+    assert.equal(s.run('g.timeLeft'), s.run('TIME_PER_LIFE * FPS'))
+    assert.equal(s.run('g.bestRow'), s.run('START_ROW'))
+    for (const row of [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) {
+      assert.ok(s.run(`g.lanes[${row}].entities.length`) > 0, `fila ${row} sin entidades`)
+    }
+  })
 })
 
 describe('Game — puntuación y récord', () => {
@@ -503,6 +556,54 @@ describe('Game.handleInput — enrutado por estado', () => {
 })
 
 describe('Game — robustez', () => {
+  test('@fast updatePlaying() ejecuta las fases en orden y es idempotente por frame', () => {
+    const s = enJuego()
+    // Orden exigido: tickTimer → awardRowPoints → checkCollisions → lanes.update → frog.update
+    const orden = s.run(`
+      orden = []
+      const origTick = g.tickTimer.bind(g)
+      const origAward = g.awardRowPoints.bind(g)
+      const origCheck = g.checkCollisions.bind(g)
+      const origLaneUpd = g.lanes[7].update.bind(g.lanes[7])
+      const origFrogUpd = g.frog.update.bind(g.frog)
+      g.tickTimer = () => { orden.push('tickTimer'); origTick() }
+      g.awardRowPoints = () => { orden.push('awardRowPoints'); origAward() }
+      g.checkCollisions = () => { orden.push('checkCollisions'); origCheck() }
+      g.lanes[7].update = () => { orden.push('lanes.update'); origLaneUpd() }
+      g.frog.update = () => { orden.push('frog.update'); origFrogUpd() }
+      g.updatePlaying()
+      orden.join(',')
+    `)
+    assert.equal(
+      orden,
+      'tickTimer,awardRowPoints,checkCollisions,lanes.update,frog.update',
+      `orden de fases: ${orden}`,
+    )
+  })
+
+  test('checkCollisions ve la posición de la rana del frame anterior (antes de lanes/frog)', () => {
+    const s = enJuego()
+    const row = 8
+    ponerFrog(s, row, 6)
+    // Un carro exactamente encima de la rana: checkCollisions lo ve antes de
+    // que lanes.update() mueva el mundo (invariante R-1).
+    s.run(`g.lanes[${row}].entities[0].position.x = g.frog.position.x`)
+    s.run(`g.lanes[${row}].entities[0].position.y = g.frog.position.y`)
+    s.run('g.checkCollisions()')
+    assert.equal(s.run('g.state'), 'DYING')
+    assert.equal(s.run('g.frog.deathCause'), 'ROAD')
+  })
+
+  test('isPlaying() solo es cierto en PLAYING', () => {
+    const s = enJuego()
+    assert.equal(s.run('g.isPlaying()'), true)
+    s.run('g.setState(GAME_STATES.DYING)')
+    assert.equal(s.run('g.isPlaying()'), false)
+    s.run('g.returnToMenu()')
+    assert.equal(s.run('g.isPlaying()'), false)
+    s.run('g.startGame()')
+    assert.equal(s.run('g.isPlaying()'), true)
+  })
   test('no lanza al dibujar en los 5 estados', () => {
     const s = enJuego()
     for (const estado of ['MENU', 'PLAYING', 'DYING', 'WON', 'GAME_OVER']) {
@@ -522,7 +623,7 @@ describe('Game — robustez', () => {
     assert.equal(s.run('g.state'), 'PLAYING')
   })
 
-  test('LANES del sandbox cumple las reglas de validatePattern', () => {
+  test('buildLanes() del sandbox cumple las reglas de validatePattern', () => {
     const s = createSandbox()
     const error = capturarError(() => s.run('g = new Game(); g.startGame()'))
     assert.equal(error, null, error ? error.message : '')

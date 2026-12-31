@@ -232,8 +232,8 @@ class RiverLane extends Lane {
   build(row) {
     super.build(row)
     this.buildPattern(this.loopCells, this.pattern, (position, width, loopLength, entry) => {
-      const Platform = entry.Platform || this.Platform
-      return new Platform(
+      const Plataforma = entry.Platform || this.Platform
+      return new Plataforma(
         position,
         width,
         CELL,

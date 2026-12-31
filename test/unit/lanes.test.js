@@ -8,11 +8,9 @@ const COLS = 14
 const igual = (a, b, msg) => assert.equal(JSON.stringify(a), JSON.stringify(b), msg)
 
 describe('Lane.validatePattern', () => {
-  test('@fast acepta los patrones reales del nivel (LANES de game.js)', () => {
+  test('@fast acepta los patrones reales del nivel (LEVEL de game.js)', () => {
     const s = createSandbox()
-    const error = capturarError(() =>
-      s.run('for (let row = 0; row < LANES.length; row++) LANES[row].build(row)'),
-    )
+    const error = capturarError(() => s.run('g = new Game(); g.startGame()'))
     assert.equal(error, null, `el nivel real debe construir sin errores: ${error?.message}`)
   })
 

@@ -52,8 +52,12 @@ const FONT_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-©'
 const FONT_SIZE = 8
 const FONT_COLORS = { WHITE: 0, YELLOW: 1, RED: 2, MAGENTA: 3, CYAN: 4 }
 
+function stripAccents(str) {
+  return str.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+}
+
 function drawText(str, x, y, color) {
-  const chars = str.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const chars = stripAccents(str)
   for (let i = 0; i < chars.length; i++) {
     const glyph = FONT_CHARS.indexOf(chars[i])
     if (glyph >= 0)
@@ -72,5 +76,6 @@ function drawText(str, x, y, color) {
 }
 
 function drawTextCentered(str, y, color) {
-  drawText(str, (CANVAS_W - str.length * FONT_SIZE) / 2, y, color)
+  const drawn = stripAccents(str)
+  drawText(drawn, (CANVAS_W - drawn.length * FONT_SIZE) / 2, y, color)
 }

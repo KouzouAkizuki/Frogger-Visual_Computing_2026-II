@@ -28,92 +28,158 @@ const DEATH_SOUNDS = {
   [FROG_DEATH.TIME]: 'DieOnLand',
 }
 
-const LANES = [
-  new HomeLane([0, 3, 6, 9, 12]),
-  new RiverLane(1, 0.35, 18, [
-    { x: 0, w: 4 },
-    { x: 6, w: 4 },
-    { x: 12, w: 4 },
-  ]),
-  new RiverLane(
-    -1,
-    0.45,
-    17,
-    [
+const PLATAFORMAS = {
+  Log: () => (typeof Log !== 'undefined' ? Log : null),
+  Turtle: () => (typeof Turtle !== 'undefined' ? Turtle : null),
+  DivingTurtle: () => (typeof DivingTurtle !== 'undefined' ? DivingTurtle : null),
+}
+
+const LEVEL = [
+  { tipo: 'home', holes: [0, 3, 6, 9, 12] },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.35,
+    loopCells: 18,
+    pattern: [
+      { x: 0, w: 4 },
+      { x: 6, w: 4 },
+      { x: 12, w: 4 },
+    ],
+  },
+  {
+    tipo: 'river',
+    dir: -1,
+    speed: 0.45,
+    loopCells: 17,
+    pattern: [
       { x: 0, w: 2 },
-      { x: 4, w: 2, Platform: DivingTurtle },
+      { x: 4, w: 2, Platform: 'DivingTurtle' },
       { x: 9, w: 2 },
       { x: 13, w: 2 },
     ],
-    Turtle,
-  ),
-  new RiverLane(1, 0.6, 20, [
-    { x: 0, w: 6 },
-    { x: 9, w: 6 },
-  ]),
-  new RiverLane(1, 0.4, 17, [
-    { x: 0, w: 3 },
-    { x: 5, w: 3 },
-    { x: 10, w: 3 },
-  ]),
-  new RiverLane(
-    -1,
-    0.35,
-    17,
-    [
+    platform: 'Turtle',
+  },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.6,
+    loopCells: 20,
+    pattern: [
+      { x: 0, w: 6 },
+      { x: 9, w: 6 },
+    ],
+  },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.4,
+    loopCells: 17,
+    pattern: [
       { x: 0, w: 3 },
       { x: 5, w: 3 },
-      { x: 10, w: 3, Platform: DivingTurtle },
+      { x: 10, w: 3 },
     ],
-    Turtle,
-  ),
-  new SafeLane(),
-  new RoadLane(
-    -1,
-    0.45,
-    16,
-    [
+  },
+  {
+    tipo: 'river',
+    dir: -1,
+    speed: 0.35,
+    loopCells: 17,
+    pattern: [
+      { x: 0, w: 3 },
+      { x: 5, w: 3 },
+      { x: 10, w: 3, Platform: 'DivingTurtle' },
+    ],
+    platform: 'Turtle',
+  },
+  { tipo: 'safe' },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.45,
+    loopCells: 16,
+    pattern: [
       { x: 0, w: 2 },
       { x: 7, w: 2 },
     ],
-    'truck',
-  ),
-  new RoadLane(1, 0.9, 16, [{ x: 3, w: 1 }], 'car_white'),
-  new RoadLane(
-    -1,
-    0.6,
-    15,
-    [
+    sprite: 'truck',
+  },
+  {
+    tipo: 'road',
+    dir: 1,
+    speed: 0.9,
+    loopCells: 16,
+    pattern: [{ x: 3, w: 1 }],
+    sprite: 'car_white',
+  },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.6,
+    loopCells: 15,
+    pattern: [
       { x: 0, w: 1 },
       { x: 5, w: 1 },
       { x: 9, w: 1 },
     ],
-    'car_pink',
-  ),
-  new RoadLane(
-    1,
-    0.45,
-    15,
-    [
+    sprite: 'car_pink',
+  },
+  {
+    tipo: 'road',
+    dir: 1,
+    speed: 0.45,
+    loopCells: 15,
+    pattern: [
       { x: 0, w: 1 },
       { x: 4, w: 1 },
       { x: 8, w: 1 },
     ],
-    'bulldozer',
-  ),
-  new RoadLane(
-    -1,
-    0.5,
-    15,
-    [
+    sprite: 'bulldozer',
+  },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.5,
+    loopCells: 15,
+    pattern: [
       { x: 0, w: 1 },
       { x: 4, w: 1 },
       { x: 8, w: 1 },
     ],
-    'car_yellow',
-  ),
-  new SafeLane(),
+    sprite: 'car_yellow',
+  },
+  { tipo: 'safe' },
 ]
+
+function resolverPlataforma(nombre) {
+  if (typeof nombre !== 'string') return nombre
+  const resolver = PLATAFORMAS[nombre]
+  if (resolver == null) throw new Error(`Plataforma desconocida: ${nombre}`)
+  return resolver()
+}
+
+function buildLanes() {
+  return LEVEL.map((spec, row) => {
+    let lane
+    if (spec.tipo === 'safe') lane = new SafeLane()
+    else if (spec.tipo === 'home') lane = new HomeLane(spec.holes)
+    else if (spec.tipo === 'river')
+      lane = new RiverLane(
+        spec.dir,
+        spec.speed,
+        spec.loopCells,
+        spec.pattern.map((e) => ({
+          ...e,
+          Platform: e.Platform ? resolverPlataforma(e.Platform) : undefined,
+        })),
+        resolverPlataforma(spec.platform || 'Log'),
+      )
+    else lane = new RoadLane(spec.dir, spec.speed, spec.loopCells, spec.pattern, spec.sprite)
+    lane.build(row)
+    return lane
+  })
+}
 
 class Game {
   constructor() {
@@ -121,7 +187,7 @@ class Game {
     this.score = 0
     this.highScore = loadHighScore()
     this.frog = null
-    this.lanes = LANES
+    this.lanes = buildLanes()
     this.menu = new Menu()
     this.setState(GAME_STATES.MENU)
   }
@@ -159,18 +225,21 @@ class Game {
       this.updateDying()
       return
     }
-    if (this.state != GAME_STATES.PLAYING) return
+    if (this.isPlaying()) this.updatePlaying()
+  }
 
+  updatePlaying() {
     this.tickTimer()
-    if (this.state != GAME_STATES.PLAYING) return
-
+    if (!this.isPlaying()) return
     this.awardRowPoints()
     this.checkCollisions()
-    if (this.state != GAME_STATES.PLAYING) return
-
+    if (!this.isPlaying()) return
     for (const lane of this.lanes) lane.update()
-
     this.frog.update()
+  }
+
+  isPlaying() {
+    return this.state == GAME_STATES.PLAYING
   }
 
   updateDying() {
@@ -338,7 +407,7 @@ class Game {
     this.lives = START_LIVES
     this.score = 0
     this.extraLifeAwarded = false
-    for (let row = 0; row < this.lanes.length; row++) this.lanes[row].build(row)
+    this.lanes = buildLanes()
     this.respawnFrog()
   }
 }

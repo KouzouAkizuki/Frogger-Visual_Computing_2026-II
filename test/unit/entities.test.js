@@ -92,6 +92,73 @@ describe('DivingTurtle.diveLevel — ciclo completo', () => {
   })
 })
 
+describe('DivingTurtle — tabla DIVE_SEGMENTS (R-6)', () => {
+  test('@fast la tabla declara los 4 tramos con sus frames', () => {
+    const s = createSandbox()
+    const resumen = [...s.run(`DIVE_SEGMENTS.map((seg) => seg.frames())`)]
+    assert.deepEqual(resumen, [
+      s.run('TURTLE_SURFACE_FRAMES'),
+      s.run('TURTLE_DIVE_FRAMES'),
+      s.run('TURTLE_UNDER_FRAMES'),
+      s.run('TURTLE_DIVE_FRAMES'),
+    ])
+  })
+
+  test('la suma de los tramos es el ciclo completo', () => {
+    const s = createSandbox()
+    const ciclo = s.run('DIVE_SEGMENTS.reduce((total, seg) => total + seg.frames(), 0)')
+    assert.equal(
+      ciclo,
+      s.run('TURTLE_SURFACE_FRAMES + 2 * TURTLE_DIVE_FRAMES + TURTLE_UNDER_FRAMES'),
+    )
+  })
+
+  test('@fast los límites de tramo coinciden con la versión anterior', () => {
+    const s = createSandbox()
+    const surface = s.run('TURTLE_SURFACE_FRAMES')
+    const dive = s.run('TURTLE_DIVE_FRAMES')
+    const under = s.run('TURTLE_UNDER_FRAMES')
+    const steps = s.run('TURTLE_DIVE_SPRITES.length')
+    const bajoAgua = s.run('TURTLE_UNDER')
+
+    for (const [seg, t] of [
+      [0, 0],
+      [0, surface - 1],
+      [1, 0],
+      [1, dive - 1],
+      [2, 0],
+      [2, under - 1],
+      [3, 0],
+      [3, dive - 1],
+    ]) {
+      const nivel = s.run(`DIVE_SEGMENTS[${seg}].level(${t}, ${steps})`)
+      const esperado =
+        seg == 0
+          ? 0
+          : seg == 1
+            ? 1 + Math.floor((t * steps) / dive)
+            : seg == 2
+              ? bajoAgua
+              : steps - Math.floor((t * steps) / dive)
+      assert.equal(nivel, esperado, `segmento ${seg}, t=${t}`)
+    }
+  })
+
+  test('diveLevel recorre la tabla entera en una partida larga', () => {
+    const s = createSandbox()
+    const ciclo = s.run('DIVE_SEGMENTS.reduce((total, seg) => total + seg.frames(), 0)')
+    const vistos = new Set()
+    for (let age = 0; age < ciclo; age++) {
+      tortuga(s, age)
+      vistos.add(s.run('t.diveLevel()'))
+    }
+    assert.deepEqual(
+      [...vistos].sort((a, b) => a - b),
+      [0, 1, 2, s.run('TURTLE_UNDER')],
+    )
+  })
+})
+
 describe('DivingTurtle.carries', () => {
   test('@fast no lleva a la rana cuando está bajo el agua', () => {
     const s = createSandbox()

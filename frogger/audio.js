@@ -1,11 +1,17 @@
-const MUSIC_NAMES = ['HomeScreen', 'MainSoundtrack', 'GameOver']
-const SOUND_NAMES = ['Hop', 'DieOnLand', 'Drown', 'Homed', 'TimeWarning']
+const MUSIC = { HomeScreen: 'HomeScreen', MainSoundtrack: 'MainSoundtrack', GameOver: 'GameOver' }
+const SFX = {
+  Hop: 'Hop',
+  DieOnLand: 'DieOnLand',
+  Drown: 'Drown',
+  Homed: 'Homed',
+  TimeWarning: 'TimeWarning',
+}
 
 const SOUNDS = {}
 let currentMusic = null
 
 function loadSounds() {
-  for (const name of [...MUSIC_NAMES, ...SOUND_NAMES]) {
+  for (const name of [...Object.keys(MUSIC), ...Object.keys(SFX)]) {
     SOUNDS[name] = new Audio(`../music/${name}.mp3`)
     SOUNDS[name].preload = 'auto'
   }
@@ -37,4 +43,8 @@ function resumeMusic() {
 
 function playSound(name) {
   playAudio(SOUNDS[name])
+}
+
+function resetAudioForTest() {
+  currentMusic = null
 }

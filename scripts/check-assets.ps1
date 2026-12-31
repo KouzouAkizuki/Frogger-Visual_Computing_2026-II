@@ -43,9 +43,9 @@ foreach ($m in [regex]::Matches($mSprites.Groups[1].Value, "'([^']+)'")) {
   }
 }
 
-# 3) Música y efectos declarados en MUSIC_NAMES/SOUND_NAMES (music/*.mp3)
+# 3) Música y efectos declarados en MUSIC/SFX (music/*.mp3)
 $audio = Get-Content 'frogger/audio.js' -Raw
-foreach ($m in [regex]::Matches($audio, "const (?:MUSIC_NAMES|SOUND_NAMES) = \[([^\]]*)\]")) {
+foreach ($m in [regex]::Matches($audio, "const (?:MUSIC|SFX) = \{([^}]*)\}")) {
   foreach ($n in [regex]::Matches($m.Groups[1].Value, "'([^']+)'")) {
     $name = $n.Groups[1].Value
     if (-not (Test-Asset "music/$name.mp3")) {

@@ -22,8 +22,23 @@ const OBJETIVO = {
 }
 
 // --- 1. Ejecutar la suite con profiler V8 -------------------------------------
+// node --test recibe los archivos explícitos: los shells de Windows (cmd) no
+// expanden glob por su cuenta y node solo los expande en argv directo, no al
+// invocar binarios hijos.
+function archivosTest(dir, base = dir) {
+  const salida = []
+  for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+    const ruta = path.join(dir, entrada.name)
+    if (entrada.isDirectory()) salida.push(...archivosTest(ruta, base))
+    else if (entrada.name.endsWith('.test.js')) salida.push(path.relative(base, ruta))
+  }
+  return salida
+}
+
 const dir = mkdtempSync(path.join(tmpdir(), 'frogger-cov-'))
-execFileSync(process.execPath, ['--test', '--test-reporter=dot', 'test/**/*.test.js'], {
+const TESTDIR = path.join(RAIZ, 'test')
+const archivos = archivosTest(TESTDIR).map((rel) => path.join(TESTDIR, rel))
+execFileSync(process.execPath, ['--test', '--test-reporter=dot', ...archivos], {
   cwd: RAIZ,
   env: { ...process.env, NODE_V8_COVERAGE: dir },
   stdio: 'inherit',

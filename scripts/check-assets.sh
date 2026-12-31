@@ -23,8 +23,8 @@ for name in $names; do
   fi
 done
 
-# 3) Música y efectos declarados en MUSIC_NAMES/SOUND_NAMES (music/*.mp3)
-music=$(node -e "const s=require('fs').readFileSync('frogger/audio.js','utf8');const m=[...s.matchAll(/const (?:MUSIC_NAMES|SOUND_NAMES) = \[([^\]]*)\]/g)];console.log(m.map(x=>x[1]).join(',').match(/'[^']+'/g).map(x=>x.slice(1,-1)).join(' '))")
+# 3) Música y efectos declarados en MUSIC/SFX (music/*.mp3)
+music=$(node -e "const s=require('fs').readFileSync('frogger/audio.js','utf8');const m=[...s.matchAll(/const (?:MUSIC|SFX) = \{([^}]*)\}/g)];console.log(m.map(x=>x[1]).join(',').match(/'[^']+'/g).map(x=>x.slice(1,-1)).join(' '))")
 for name in $music; do
   if [ ! -f "music/$name.mp3" ]; then
     echo "ERROR: falta music/$name.mp3"

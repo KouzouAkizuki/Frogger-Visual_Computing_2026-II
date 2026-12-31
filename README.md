@@ -1,34 +1,93 @@
-# Frogger - Visual Computing 2026-II
+# Frogger — Visual Computing 2026-II
 
-Recreación del juego [Frogger](https://en.wikipedia.org/wiki/Frogger) en el navegador, con JavaScript y la libreria p5.js. Proyecto forma parte del de curso Computación Visual (2026-II).
+[![CI](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/ci.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/ci.yml)
+[![E2E](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/e2e.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/e2e.yml)
+[![Deploy](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/KouzouAkizuki/Frogger-Visual_Computing_2026-II/actions/workflows/deploy-pages.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![p5.js](https://img.shields.io/badge/p5.js-1.5.0-ED225D)](frogger/libraries/p5.min.js)
+
+Recreación del juego Frogger para navegador, en JavaScript vanilla con p5.js 1.5.0.
+Sin dependencias de runtime, sin bundler: se sirve como sitio estático y funciona en
+Windows, Linux y macOS con cualquier servidor HTTP.
+
+**🎮 Jugar en línea:** https://kouzouakizuki.github.io/Frogger-Visual_Computing_2026-II/
 
 ![Pantalla del juego](Frogger_game.png)
 
-## Cómo jugar
+## Características
 
-| Tecla | Acción |
-|---|---|
-| Flechas / `W` `A` `S` `D` | Mover la rana (y el cursor del menú) |
-| `Enter` | Elegir una opción |
+- Nivel completo del arcade: 13 filas, 5 metas, mosca bonus, tortugas que se hunden.
+- Máquina de estados de partida (MENU → PLAYING → DYING → WON/GAME_OVER) auditable en un solo sitio.
+- Arquitectura polimórfica: `Game` no conoce los tipos de fila (contrato cerrado `FROG_RESULT`).
+- Récord persistente en `localStorage`; audio con `<audio>` nativo (sin p5.sound).
+- Pixel art nítido: canvas 224×256 ampliado por factor entero vía CSS.
+- CI multiplataforma (Windows + Linux), pruebas unitarias/integración/E2E y cobertura.
 
+## Requisitos
+
+- Navegador moderno (Chrome, Firefox, Edge) con JavaScript habilitado.
+- Para desarrollo: Python 3 (o Node 20+ para las pruebas).
 
 ## Ejecutar en local
 
-No hay dependencias ni paso de compilación: p5.js ya está en `frogger/libraries/`. Solo hay que servir la carpeta del repositorio con cualquier servidor estático (abrir `./frogger/index.html` con `file://` no sirve, porque el navegador bloquea la carga de sprites y sonidos):
+No hay dependencias ni paso de compilación: p5.js ya está en `frogger/libraries/`. Solo hay
+que servir la carpeta del repositorio con cualquier servidor estático (abrir
+`./frogger/index.html` con `file://` no sirve, porque el navegador bloquea la carga de
+sprites y sonidos):
+
+Windows (PowerShell o cmd):
+
+```bash
+python -m http.server 8000
+```
+
+Linux/macOS:
 
 ```bash
 python3 -m http.server 8000
-# abrir http://localhost:8000
 ```
 
-## Jugar en linea
+Alternativa sin Python (Node):
 
-[Enlace de juego - click aquí](https://shryhakakizuki.github.io/Frogger-Visual_Computing_2026-II/)
+```bash
+npx serve .
+```
+
+Abrir http://localhost:8000
+
+## Jugar en línea
+
+[Enlace de juego - click aquí](https://kouzouakizuki.github.io/Frogger-Visual_Computing_2026-II/)
+
+## Cómo jugar
+
+| Tecla                     | Acción                               |
+| ------------------------- | ------------------------------------ |
+| Flechas / `W` `A` `S` `D` | Mover la rana (y el cursor del menú) |
+| `Enter`                   | Elegir una opción                    |
+
+## Pruebas
+
+```bash
+npm ci
+npm run lint           # ESLint
+npm run format:check   # Prettier
+npm test               # 159 pruebas: unitarias + integración (node:test)
+npm run test:fast      # solo las de bordes y regresiones (@fast)
+npm run test:coverage  # cobertura por archivo, con umbral mínimo
+npm run e2e            # Playwright (requiere npx playwright install chromium)
+```
+
+Las pruebas no necesitan navegador: [`test/helpers/harness.js`](test/helpers/harness.js)
+carga la lógica del juego en un sandbox `vm` de Node con stubs de p5.js, del audio y del
+`localStorage`. Los detalles del harness están en [`test/README.md`](test/README.md).
 
 ## Estructura
 
 ```
 frogger/    código del juego (index.html y los scripts)
+test/       pruebas unitarias e integración + el harness de sandbox
+scripts/    utilidades de desarrollo (medición de cobertura)
 images/     sprites
 music/      música y efectos de sonido
 docs/       documentación
@@ -36,27 +95,27 @@ docs/       documentación
 
 Los scripts de `frogger/` estan organizados de la siguiente forma:
 
-| Archivo | Qué contiene |
-|---|---|
-| `constants.js` | Medidas, tiempos, colores y puntos |
-| `sprites.js`, `audio.js`, `storage.js` | Imágenes y texto, sonido y guardado del record |
-| `entities.js` | Carros, troncos y tortugas |
-| `frog.js` | La rana |
-| `lanes.js` | Las filas del tablero y sus reglas |
-| `menu.js` | Pantalla de título y créditos |
-| `game.js` | La partida: estados, puntos, vidas y colisiones |
-| `frogger.js` | Conexión con p5.js y teclado |
+| Archivo                                | Qué contiene                                    |
+| -------------------------------------- | ----------------------------------------------- |
+| `constants.js`                         | Medidas, tiempos, colores y puntos              |
+| `sprites.js`, `audio.js`, `storage.js` | Imágenes y texto, sonido y guardado del record  |
+| `entities.js`                          | Carros, troncos y tortugas                      |
+| `frog.js`                              | La rana                                         |
+| `lanes.js`                             | Las filas del tablero y sus reglas              |
+| `menu.js`                              | Pantalla de título y créditos                   |
+| `game.js`                              | La partida: estados, puntos, vidas y colisiones |
+| `frogger.js`                           | Conexión con p5.js y teclado                    |
 
 ## Documentación
 
 La documentación está en [`docs/`](docs/), organizada por temas:
 
-| Documento | Contenido |
-|---|---|
-| [docs/TABLERO.md](docs/TABLERO.md) | Dimensiones del tablero y del HUD, tabla de filas, patrones de entidades y validación |
-| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Archivos y componentes, diagramas de clases y estados, flujo de un frame (Mermaid) |
-| [docs/REGLAS.md](docs/REGLAS.md) | Reglas de juego, puntuación, timer y entrada por teclado |
-| [docs/DISEÑO.md](docs/DISEÑO.md) | Decisiones de diseño y sus motivos |
+| Documento                                    | Contenido                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [docs/TABLERO.md](docs/TABLERO.md)           | Dimensiones del tablero y del HUD, tabla de filas, patrones de entidades y validación |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Archivos y componentes, diagramas de clases y estados, flujo de un frame (Mermaid)    |
+| [docs/REGLAS.md](docs/REGLAS.md)             | Reglas de juego, puntuación, timer y entrada por teclado                              |
+| [docs/DISEÑO.md](docs/DISEÑO.md)             | Decisiones de diseño y sus motivos                                                    |
 
 ## Estado
 
@@ -97,9 +156,9 @@ Cosas del juego original que no se hicieron porque el proyecto cubre solo el pri
 
 ## Créditos
 
-| Integrante | GitHub |
-|---|---|
-| Oscar Leonardo Riveros Perez | [ShryhakAkizuki](https://github.com/ShryhakAkizuki) |
-| Camilo Londoño Moreno | [CamiloLM](https://github.com/CamiloLM) |
-| Omar Nicolas Guerrero Guerrero | [camisabo](https://github.com/camisabo) |
-| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar) |
+| Integrante                           | GitHub                                            |
+| ------------------------------------ | ------------------------------------------------- |
+| Oscar Leonardo Riveros Perez         | [KouzouAkizuki](https://github.com/KouzouAkizuki) |
+| Camilo Londoño Moreno                | [CamiloLM](https://github.com/CamiloLM)           |
+| Omar Nicolas Guerrero Guerrero       | [camisabo](https://github.com/camisabo)           |
+| Oscar Ivan Ulises Gutierrez Palacios | [10scar](https://github.com/10scar)               |

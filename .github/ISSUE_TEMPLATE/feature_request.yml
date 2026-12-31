@@ -1,0 +1,21 @@
+name: Solicitud de funcionalidad
+description: Proponer una mejora o nueva funcionalidad
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativa
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id alcance
+    attributes:
+      label: Alcance
+      options:
+        - label: Afecta las reglas del juego (requiere actualizar docs/REGLAS.md)
+        - label: Afecta el orden exigido de Game.update() (requiere tests)

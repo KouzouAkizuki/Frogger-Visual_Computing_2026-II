@@ -1,0 +1,9 @@
+frogger/libraries/p5.min.js
+.env/
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+package-lock.json

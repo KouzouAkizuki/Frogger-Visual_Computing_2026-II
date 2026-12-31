@@ -1,5 +1,3 @@
-// Pista circular de longitud `loopLength` (píxeles): la parte visible es [0, BOARD_W), el resto
-// queda fuera de pantalla; de ahí el retraso antes de que una entidad "vuelva" a entrar.
 class MovingEntity {
   constructor(position, entity_width, entity_height, speed, direction, loopLength) {
     this.position = position
@@ -8,7 +6,7 @@ class MovingEntity {
     this.direction = direction
     this.speed = speed
     this.loopLength = loopLength
-    this.age = 0   // frames vividos: reloj de las animaciones, se para si el juego no avanza
+    this.age = 0
   }
 
   update() {
@@ -18,8 +16,6 @@ class MovingEntity {
     this.age++
   }
 
-  // Wrap: la x de la entidad vive en [BOARD_W - loopLength, BOARD_W); ambos extremos
-  // están fuera de pantalla, así que nunca aparece de golpe en el tablero.
   keepInBounds() {
     if (this.direction.x > 0 && this.position.x >= BOARD_W) {
       this.position.x -= this.loopLength
@@ -61,7 +57,6 @@ class Log extends MovingEntity {
     super(position, log_width, log_height, speed, direction, loopLength)
   }
 
-  // Por el centro: está sobre el tronco si el centro horizontal de la rana cae dentro (más justo con troncos cortos).
   carries(frog) {
     const centerX = frog.centerX()
     return centerX >= this.position.x && centerX <= this.position.x + this.entity_width
@@ -78,7 +73,6 @@ class Log extends MovingEntity {
 
 const TURTLE_FRAMES = ['turtle_1', 'turtle_2', 'turtle_3']
 
-// Se comporta como un tronco (lleva a la rana); solo cambia el dibujo: una tortuga por celda.
 class Turtle extends Log {
   draw() {
     const frame = TURTLE_FRAMES[Math.floor(this.age / TURTLE_FRAME_TIME) % TURTLE_FRAMES.length]
@@ -87,25 +81,33 @@ class Turtle extends Log {
   }
 }
 
-// De menos a más hundida.
 const TURTLE_DIVE_SPRITES = ['turtle_dive_1', 'turtle_dive_2']
 const TURTLE_UNDER = TURTLE_DIVE_SPRITES.length + 1
 
+const DIVE_SEGMENTS = [
+  { frames: () => TURTLE_SURFACE_FRAMES, level: () => 0 },
+  {
+    frames: () => TURTLE_DIVE_FRAMES,
+    level: (t, steps) => 1 + Math.floor((t * steps) / TURTLE_DIVE_FRAMES),
+  },
+  { frames: () => TURTLE_UNDER_FRAMES, level: () => TURTLE_UNDER },
+  {
+    frames: () => TURTLE_DIVE_FRAMES,
+    level: (t, steps) => steps - Math.floor((t * steps) / TURTLE_DIVE_FRAMES),
+  },
+]
+
 class DivingTurtle extends Turtle {
-  // 0 = a flote, 1..2 = sprite de inmersión, TURTLE_UNDER = bajo el agua.
-  // Usa `age`, así el ciclo se congela con el juego igual que la animación.
   diveLevel() {
     const steps = TURTLE_DIVE_SPRITES.length
-    const cycle = TURTLE_SURFACE_FRAMES + 2 * TURTLE_DIVE_FRAMES + TURTLE_UNDER_FRAMES
+    const cycle = DIVE_SEGMENTS.reduce((total, seg) => total + seg.frames(), 0)
     let t = this.age % cycle
 
-    if (t < TURTLE_SURFACE_FRAMES) return 0
-    t -= TURTLE_SURFACE_FRAMES
-    if (t < TURTLE_DIVE_FRAMES) return 1 + Math.floor(t * steps / TURTLE_DIVE_FRAMES)
-    t -= TURTLE_DIVE_FRAMES
-    if (t < TURTLE_UNDER_FRAMES) return TURTLE_UNDER
-    t -= TURTLE_UNDER_FRAMES
-    return steps - Math.floor(t * steps / TURTLE_DIVE_FRAMES)
+    for (const seg of DIVE_SEGMENTS) {
+      if (t < seg.frames()) return seg.level(t, steps)
+      t -= seg.frames()
+    }
+    return 0
   }
 
   isUnder() {

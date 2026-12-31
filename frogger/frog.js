@@ -1,6 +1,5 @@
 const FROG_DEATH = { ROAD: 'ROAD', WATER: 'WATER', TIME: 'TIME' }
 
-// Todas las muertes terminan en la calavera (DEATH_WAIT_FRAMES) antes de reaparecer.
 const DEATH_SPRITES = {
   [FROG_DEATH.ROAD]: ['death_road_1', 'death_road_2', 'death_road_3'],
   [FROG_DEATH.WATER]: ['death_water_1', 'death_water_2', 'death_water_3'],
@@ -12,26 +11,28 @@ class Frog {
     this.position = position
     this.size = size
     this.alive = true
-    this.ridingLog = null   // tronco sobre el que va; único escritor: Game.checkCollisions() (vía Lane.rideFor())
+    this.ridingLog = null
     this.facing = 'up'
     this.jump = { x: 0, y: 0 }
-    this.jumpFrames = 0     // > 0 mientras se ve el salto
+    this.jumpFrames = 0
     this.deathCause = null
     this.deathFrames = 0
   }
 
-  // La posición lógica cambia de golpe (las reglas no cambian); el salto es solo visual
-  // y bloquea la entrada mientras dura, como en el arcade.
-  // Devuelve si saltó, para que Game decida el sonido.
+  /**
+   * Intenta mover la rana una celda en la dirección indicada. Solo se puede
+   * mover si está viva y no está en pleno salto; la posición se actualiza de
+   * inmediato y el salto solo anima el sprite.
+   * @param {{x: number, y: number}} direction - Vector unitario (DIRECTIONS.*).
+   * @returns {boolean} true si el salto se ejecutó (Game reproduce "Hop").
+   */
   move(direction) {
-    if (!this.alive || this.isJumping())
-      return false
+    if (!this.alive || this.isJumping()) return false
 
     const next_x = this.position.x + direction.x * this.size
     const next_y = this.position.y + direction.y * this.size
 
-    if (next_x > BOARD_W - this.size || next_x < 0 ||
-      next_y > BOARD_H - this.size || next_y < 0)
+    if (next_x > BOARD_W - this.size || next_x < 0 || next_y > BOARD_H - this.size || next_y < 0)
       return false
 
     this.facing = facingOf(direction)
@@ -42,16 +43,13 @@ class Frog {
     return true
   }
 
-  // Suma la velocidad del tronco directamente (move() se bloquea en los bordes); si sale
-  // del tablero, checkCollisions() la mata.
   update() {
     if (!this.alive) {
       this.deathFrames++
       return
     }
 
-    if (this.jumpFrames > 0)
-      this.jumpFrames--
+    if (this.jumpFrames > 0) this.jumpFrames--
     if (this.ridingLog != null)
       this.position.add(p5.Vector.mult(this.ridingLog.direction, this.ridingLog.speed))
   }
@@ -68,7 +66,10 @@ class Frog {
   }
 
   deathFinished() {
-    return this.deathFrames >= DEATH_SPRITES[this.deathCause].length * DEATH_FRAME_TIME + DEATH_WAIT_FRAMES
+    return (
+      this.deathFrames >=
+      DEATH_SPRITES[this.deathCause].length * DEATH_FRAME_TIME + DEATH_WAIT_FRAMES
+    )
   }
 
   centerX() {
@@ -79,7 +80,13 @@ class Frog {
     return floor((this.position.y + this.size / 2) / CELL)
   }
 
-  // Caja reducida: rozar un carro con el borde no mata.
+  /**
+   * Caja de colisión de la rana, encogida por defecto 2px por lado para que los
+   * choques con vehículos se sientan justos. La usan RoadLane.checkFrog() y
+   * rectsOverlap().
+   * @param {number} [margin=2] - Píxeles de margen por lado.
+   * @returns {{x: number, y: number, w: number, h: number}}
+   */
   hitbox(margin = 2) {
     return {
       x: this.position.x + margin,
@@ -89,6 +96,11 @@ class Frog {
     }
   }
 
+  /**
+   * Sprite que representa a la rana en el frame actual: animación de muerte si
+   * está muerta, si no el de salto o el de reposo según la orientación.
+   * @returns {string} Nombre del sprite (clave de SPRITES).
+   */
   sprite() {
     if (!this.alive) {
       const frames = DEATH_SPRITES[this.deathCause]
@@ -99,12 +111,14 @@ class Frog {
   }
 
   draw() {
-    // Durante el salto se dibuja entre la celda de origen y la de destino.
-    const lag = this.size * this.jumpFrames / JUMP_FRAMES
-    drawSprite(this.sprite(),
+    const lag = (this.size * this.jumpFrames) / JUMP_FRAMES
+    drawSprite(
+      this.sprite(),
       this.position.x - this.jump.x * lag,
       this.position.y - this.jump.y * lag,
-      this.size, this.size)
+      this.size,
+      this.size,
+    )
   }
 }
 
@@ -115,8 +129,5 @@ function facingOf(direction) {
 }
 
 function rectsOverlap(a, b) {
-  return a.x < b.x + b.w &&
-    a.x + a.w > b.x &&
-    a.y < b.y + b.h &&
-    a.y + a.h > b.y
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 }

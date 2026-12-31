@@ -12,3 +12,16 @@ CLAUDE.md
 .claude/
 FroggerAssets.png
 FroggerTable.png
+
+.env
+.env/
+.env/*
+
+node_modules/
+coverage/
+coverage-tmp/
+playwright-report/
+test-results/
+dist/
+*.log
+npm-debug.log*

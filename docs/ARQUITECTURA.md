@@ -30,18 +30,18 @@ Fuera de `frogger/`, en la raíz del repositorio:
 - `.github/workflows/deploy-pages.yml`: publica el sitio estático en GitHub Pages con cada push a `main`.
 - `FroggerAssets.png` y `FroggerTable.png`: referencias de arte (sprites y menú).
 
-| Archivo | Responsabilidad |
-|---|---|
-| `constants.js` | Dimensiones (`CELL`, `COLS`, `ROWS`, `BOARD_W`, `BOARD_H`, `HUD_TOP`, `HUD_BOTTOM`, `FROG_X_OFFSET`), `FPS`, duración de animaciones, `COLORS` y reglas/puntuación de la partida. Sin lógica. |
-| `sprites.js` | Carga las imágenes de `../images/` en `preload()` y las dibuja por nombre con la posición redondeada. `drawText()` escribe con `font.png` (glifos de 8×8 por color, sin tildes ni Ñ: se quitan al dibujar). |
-| `audio.js` | Carga los mp3 de `../music/` en `preload()` como `<audio>` del navegador (sin p5.sound). Una sola pista de música a la vez (`playMusic()`; pedir la que ya suena no la reinicia) y efectos por nombre (`playSound()`). El navegador bloquea el audio hasta la primera tecla: `keyPressed()` llama a `resumeMusic()`. |
-| `storage.js` | Lee y guarda el récord en `localStorage` (`frogger_highscore`). Si el navegador bloquea el almacenamiento, el juego sigue sin récord persistente. |
-| `entities.js` | Qué se mueve y cómo se pinta. No conoce las reglas. |
-| `frog.js` | El jugador: salto, arrastre por tronco, caja de colisión, animaciones de salto y muerte. |
-| `lanes.js` | Las reglas **de cada tipo de fila**: qué le pasa a la rana en carretera, río o meta. |
-| `menu.js` | La pantalla de título: páginas (principal y créditos), cursor y dibujo. No conoce la partida: al elegir JUGAR devuelve `MENU_ACTION.PLAY`. Los nombres de los créditos y el enlace a GitHub están aquí. |
-| `game.js` | El estado de la partida (vidas, score, estado), la máquina de estados de entrada y las reglas **comunes**. |
-| `frogger.js` | Conecta p5.js con `Game`: carga sprites, escala el canvas y traduce cada tecla a un `INPUT` neutro. |
+| Archivo        | Responsabilidad                                                                                                                                                                                                                                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants.js` | Dimensiones (`CELL`, `COLS`, `ROWS`, `BOARD_W`, `BOARD_H`, `HUD_TOP`, `HUD_BOTTOM`, `FROG_X_OFFSET`), `FPS`, duración de animaciones, `COLORS` y reglas/puntuación de la partida. Sin lógica.                                                                                                                        |
+| `sprites.js`   | Carga las imágenes de `../images/` en `preload()` y las dibuja por nombre con la posición redondeada. `drawText()` escribe con `font.png` (glifos de 8×8 por color, sin tildes ni Ñ: se quitan al dibujar).                                                                                                          |
+| `audio.js`     | Carga los mp3 de `../music/` en `preload()` como `<audio>` del navegador (sin p5.sound). Una sola pista de música a la vez (`playMusic()`; pedir la que ya suena no la reinicia) y efectos por nombre (`playSound()`). El navegador bloquea el audio hasta la primera tecla: `keyPressed()` llama a `resumeMusic()`. |
+| `storage.js`   | Lee y guarda el récord en `localStorage` (`frogger_highscore`). Si el navegador bloquea el almacenamiento, el juego sigue sin récord persistente.                                                                                                                                                                    |
+| `entities.js`  | Qué se mueve y cómo se pinta. No conoce las reglas.                                                                                                                                                                                                                                                                  |
+| `frog.js`      | El jugador: salto, arrastre por tronco, caja de colisión, animaciones de salto y muerte.                                                                                                                                                                                                                             |
+| `lanes.js`     | Las reglas **de cada tipo de fila**: qué le pasa a la rana en carretera, río o meta.                                                                                                                                                                                                                                 |
+| `menu.js`      | La pantalla de título: páginas (principal y créditos), cursor y dibujo. No conoce la partida: al elegir JUGAR devuelve `MENU_ACTION.PLAY`. Los nombres de los créditos y el enlace a GitHub están aquí.                                                                                                              |
+| `game.js`      | El estado de la partida (vidas, score, estado), la máquina de estados de entrada y las reglas **comunes**.                                                                                                                                                                                                           |
+| `frogger.js`   | Conecta p5.js con `Game`: carga sprites, escala el canvas y traduce cada tecla a un `INPUT` neutro.                                                                                                                                                                                                                  |
 
 Las constantes de `constants.js` se cargan primero (tras `p5.min.js`), así que todos los scripts pueden usarlas al cargar y las filas se crean directamente al cargar `game.js` (constante `LANES`). Las imágenes aún no existen en ese momento: filas y entidades guardan el **nombre** del sprite y lo buscan en `SPRITES` al dibujar.
 
@@ -249,7 +249,8 @@ Las reglas se aplican **antes** de mover. `Game.checkCollisions()` fija `frog.ri
 
 ---
 
-Ver también: 
+Ver también:
+
 - [TABLERO.md](TABLERO.md) (definición y patrones de las filas)
 - [REGLAS.md](REGLAS.md) (reglas que cada clase aplica)
 - [DISEÑO.md](DISEÑO.md) (por qué se hizo así)

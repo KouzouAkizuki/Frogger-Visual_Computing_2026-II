@@ -1,7 +1,9 @@
 const FROG_RESULT = { OK: 'OK', DIE: 'DIE', HOME: 'HOME', WIN: 'WIN' }
 
 function randomFlyWait() {
-  return FLY_WAIT_MIN_FRAMES + Math.floor(Math.random() * (FLY_WAIT_MAX_FRAMES - FLY_WAIT_MIN_FRAMES))
+  return (
+    FLY_WAIT_MIN_FRAMES + Math.floor(Math.random() * (FLY_WAIT_MAX_FRAMES - FLY_WAIT_MIN_FRAMES))
+  )
 }
 
 class Lane {
@@ -16,35 +18,42 @@ class Lane {
   }
 
   update() {
-    for (const entity of this.entities)
-      entity.update()
+    for (const entity of this.entities) entity.update()
   }
 
   draw() {
     this.drawBackground()
-    for (const entity of this.entities)
-      entity.draw()
+    for (const entity of this.entities) entity.draw()
   }
 
   drawBackground() {
-    throw new Error("Lane.drawBackground() debe implementarse en la subclase")
+    throw new Error('Lane.drawBackground() debe implementarse en la subclase')
   }
 
+  /**
+   * Regla de la fila para la rana. Contrato cerrado: Game solo conoce
+   * FROG_RESULT y nunca inspecciona el estado interno de la fila.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE | HOME | WIN
+   */
   checkFrog(frog) {
     return FROG_RESULT.OK
   }
 
-  // Elige la animación de muerte cuando checkFrog() devuelve DIE.
   deathCause() {
     return FROG_DEATH.ROAD
   }
 
-  // Puntos extra del último checkFrog() que devolvió HOME/WIN; Game los suma y se consumen.
   takeBonus() {
     return 0
   }
 
-  // Consulta pura: no modifica a la rana; Game guarda la respuesta en frog.ridingLog (único escritor).
+  /**
+   * Devuelve la entidad que transporta a la rana, o null si ninguna la cubre.
+   * En la base no hay plataformas: la rana nunca monta nada.
+   * @param {Frog} frog
+   * @returns {(Log|null)}
+   */
   rideFor(frog) {
     return null
   }
@@ -60,20 +69,27 @@ class Lane {
 
     const loopLength = loopCells * CELL
     for (const entry of pattern) {
-      // Las x más allá del tablero se pasan al tramo izquierdo de la pista (fuera de pantalla)
       let px = entry.x * CELL
-      if (px >= BOARD_W)
-        px -= loopLength
+      if (px >= BOARD_W) px -= loopLength
       this.entities.push(make(createVector(px, this.row * CELL), entry.w * CELL, loopLength, entry))
     }
   }
 
-  // Falla si las entidades se solapan (también a través del wrap) o si la pista es tan
-  // corta que una entidad aparecería de golpe dentro del tablero al dar la vuelta.
+  /**
+   * Valida que el patrón sea construible: loopCells debe cubrir la pista más la
+   * entidad más ancha (para el wrap) y ninguna entidad puede salirse de la pista
+   * ni solaparse con la siguiente tras ordenarlas por x.
+   * @param {number} loopCells - Celdas del bucle de entities de la fila.
+   * @param {Array<{x: number, w: number}>} pattern - Entradas del patrón.
+   * @returns {void}
+   * @throws {Error} Si el patrón es inválido (fila mal definida).
+   */
   validatePattern(loopCells, pattern) {
-    const widest = Math.max(...pattern.map(e => e.w))
+    const widest = Math.max(...pattern.map((e) => e.w))
     if (loopCells < COLS + widest)
-      throw new Error(`Fila ${this.row}: loopCells (${loopCells}) debe ser >= ${COLS + widest} (COLS + entidad más ancha)`)
+      throw new Error(
+        `Fila ${this.row}: loopCells (${loopCells}) debe ser >= ${COLS + widest} (COLS + entidad más ancha)`,
+      )
 
     const sorted = [...pattern].sort((a, b) => a.x - b.x)
     for (let i = 0; i < sorted.length; i++) {
@@ -81,7 +97,9 @@ class Lane {
       const next = sorted[(i + 1) % sorted.length]
       const nextX = i + 1 < sorted.length ? next.x : next.x + loopCells
       if (current.x < 0 || current.x >= loopCells || current.x + current.w > nextX)
-        throw new Error(`Fila ${this.row}: la entidad en x=${current.x} se sale de la pista o se solapa con la siguiente`)
+        throw new Error(
+          `Fila ${this.row}: la entidad en x=${current.x} se sale de la pista o se solapa con la siguiente`,
+        )
     }
   }
 }
@@ -92,8 +110,7 @@ class SafeLane extends Lane {
   }
 
   drawBackground() {
-    for (let x = 0; x < BOARD_W; x += CELL)
-      drawSprite('sidewalk', x, this.row * CELL)
+    for (let x = 0; x < BOARD_W; x += CELL) drawSprite('sidewalk', x, this.row * CELL)
   }
 }
 
@@ -117,11 +134,9 @@ class HomeLane extends Lane {
     this.bonus = 0
   }
 
-  // La mosca aparece en una meta libre al azar y desaparece sola si nadie se la come.
   update() {
     this.flyTimer--
-    if (this.flyTimer > 0)
-      return
+    if (this.flyTimer > 0) return
 
     if (this.flyHole != -1) {
       this.flyHole = -1
@@ -129,7 +144,7 @@ class HomeLane extends Lane {
       return
     }
 
-    const free = this.holes.map((_, i) => i).filter(i => !this.filled[i])
+    const free = this.holes.map((_, i) => i).filter((i) => !this.filled[i])
     if (free.length > 0) {
       this.flyHole = free[Math.floor(Math.random() * free.length)]
       this.flyTimer = FLY_STAY_FRAMES
@@ -138,12 +153,9 @@ class HomeLane extends Lane {
     }
   }
 
-  // El arbusto mide 24 px de alto: sobresale 8 px por encima de la fila, hacia el HUD.
-  // Su hueco interior (gris en el sprite) se pinta del color del agua.
   drawBackground() {
     const top = this.row * CELL - CELL / 2
-    for (let x = 0; x < BOARD_W; x += CELL / 2)
-      drawSprite('home_bush_edge', x, top)
+    for (let x = 0; x < BOARD_W; x += CELL / 2) drawSprite('home_bush_edge', x, top)
 
     noStroke()
     fill(COLORS.WATER)
@@ -151,18 +163,21 @@ class HomeLane extends Lane {
       const x = this.holeX(i)
       drawSprite('home_bush', x - CELL / 2, top)
       rect(x, this.row * CELL, CELL, CELL)
-      if (this.filled[i])
-        drawSprite('home_frog', x, this.row * CELL)
-      else if (i == this.flyHole)
-        drawSprite('home_fly', x, this.row * CELL)
+      if (this.filled[i]) drawSprite('home_frog', x, this.row * CELL)
+      else if (i == this.flyHole) drawSprite('home_fly', x, this.row * CELL)
     }
   }
 
-  // Usa el centro de la rana: puede llegar desalineada desde un tronco.
+  /**
+   * Regla de la fila de metas: si el centro de la rana cae en un hueco libre lo
+   * ocupa (HOME, o WIN al llenar el quinteto); fuera de un hueco o en uno ya
+   * ocupado, muere. Concede el bonus de la mosca si estaba presente.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.DIE | HOME | WIN
+   */
   checkFrog(frog) {
     const hole = this.holeAt(frog.centerX())
-    if (hole == -1 || this.filled[hole])
-      return FROG_RESULT.DIE
+    if (hole == -1 || this.filled[hole]) return FROG_RESULT.DIE
 
     this.filled[hole] = true
     if (hole == this.flyHole) {
@@ -180,10 +195,9 @@ class HomeLane extends Lane {
   }
 
   allFilled() {
-    return this.filled.every(filled => filled)
+    return this.filled.every((filled) => filled)
   }
 
-  // `holes` son columnas de la rejilla de la rana, no del tablero.
   holeX(i) {
     return FROG_X_OFFSET + this.holes[i] * CELL
   }
@@ -205,27 +219,41 @@ class RoadLane extends Lane {
 
   build(row) {
     super.build(row)
-    this.buildPattern(this.loopCells, this.pattern, (position, width, loopLength) =>
-      new Vehicle(position, width, CELL, this.speed, createVector(this.direction, 0),
-                  loopLength, this.sprite))
+    this.buildPattern(
+      this.loopCells,
+      this.pattern,
+      (position, width, loopLength) =>
+        new Vehicle(
+          position,
+          width,
+          CELL,
+          this.speed,
+          createVector(this.direction, 0),
+          loopLength,
+          this.sprite,
+        ),
+    )
   }
 
   drawBackground() {
     this.fillRow(COLORS.ROAD)
   }
 
+  /**
+   * Regla de la fila de tráfico: la rana muere si su hitbox solapa cualquier
+   * vehículo; si no, la fila la deja pasar.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE
+   */
   checkFrog(frog) {
     for (const vehicle of this.entities) {
-      if (rectsOverlap(frog.hitbox(), vehicle.bounds()))
-        return FROG_RESULT.DIE
+      if (rectsOverlap(frog.hitbox(), vehicle.bounds())) return FROG_RESULT.DIE
     }
     return FROG_RESULT.OK
   }
 }
 
 class RiverLane extends Lane {
-  // `Platform` es la clase de lo que flota (Log o Turtle): ambas llevan a la rana igual.
-  // Una entrada del patrón puede cambiarla con su propio `Platform` (p. ej. DivingTurtle).
   constructor(direction, speed, loopCells, pattern, Platform = Log) {
     super()
     this.direction = direction
@@ -238,8 +266,15 @@ class RiverLane extends Lane {
   build(row) {
     super.build(row)
     this.buildPattern(this.loopCells, this.pattern, (position, width, loopLength, entry) => {
-      const Platform = entry.Platform || this.Platform
-      return new Platform(position, width, CELL, this.speed, createVector(this.direction, 0), loopLength)
+      const Plataforma = entry.Platform || this.Platform
+      return new Plataforma(
+        position,
+        width,
+        CELL,
+        this.speed,
+        createVector(this.direction, 0),
+        loopLength,
+      )
     })
   }
 
@@ -247,10 +282,22 @@ class RiverLane extends Lane {
     this.fillRow(COLORS.WATER)
   }
 
+  /**
+   * Devuelve la plataforma (tronco o tortuga) que transporta a la rana, o null.
+   * Game lo escribe en frog.ridingLog; el arrastre lo aplica Frog.update().
+   * @param {Frog} frog
+   * @returns {(Log|null)}
+   */
   rideFor(frog) {
-    return this.entities.find(log => log.carries(frog)) || null
+    return this.entities.find((log) => log.carries(frog)) || null
   }
 
+  /**
+   * Regla del río: la rana sobrevive solo si monta una plataforma; si cae al
+   * agua (o a un hueco entre troncos), muere por ahogamiento.
+   * @param {Frog} frog
+   * @returns {string} FROG_RESULT.OK | DIE
+   */
   checkFrog(frog) {
     return this.rideFor(frog) ? FROG_RESULT.OK : FROG_RESULT.DIE
   }

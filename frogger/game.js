@@ -1,4 +1,10 @@
-const GAME_STATES = { MENU: 'MENU', PLAYING: 'PLAYING', DYING: 'DYING', WON: 'WON', GAME_OVER: 'GAME_OVER' }
+const GAME_STATES = {
+  MENU: 'MENU',
+  PLAYING: 'PLAYING',
+  DYING: 'DYING',
+  WON: 'WON',
+  GAME_OVER: 'GAME_OVER',
+}
 
 const INPUT = {
   UP: 'UP',
@@ -16,30 +22,164 @@ const DIRECTIONS = {
   [INPUT.RIGHT]: { x: 1, y: 0 },
 }
 
-// Morir por tiempo suena como en carretera: el arcade no tiene un sonido propio para eso.
 const DEATH_SOUNDS = {
   [FROG_DEATH.ROAD]: 'DieOnLand',
   [FROG_DEATH.WATER]: 'Drown',
   [FROG_DEATH.TIME]: 'DieOnLand',
 }
 
-// Disposición y sprites según Frogger_game.png. Velocidades en px/frame (CELL = 16).
-const LANES = [
-  new HomeLane([0, 3, 6, 9, 12]),                                                       // 0  5 metas (columnas de la rana)
-  new RiverLane( 1, 0.35, 18, [{ x: 0, w: 4 }, { x: 6, w: 4 }, { x: 12, w: 4 }]),         // 1  troncos medianos
-  new RiverLane(-1, 0.45, 17, [{ x: 0, w: 2 }, { x: 4, w: 2, Platform: DivingTurtle }, { x: 9, w: 2 }, { x: 13, w: 2 }], Turtle), // 2
-  new RiverLane( 1, 0.6,  20, [{ x: 0, w: 6 }, { x: 9, w: 6 }]),                        // 3  troncos largos
-  new RiverLane( 1, 0.4,  17, [{ x: 0, w: 3 }, { x: 5, w: 3 }, { x: 10, w: 3 }]),        // 4  troncos cortos
-  new RiverLane(-1, 0.35, 17, [{ x: 0, w: 3 }, { x: 5, w: 3 }, { x: 10, w: 3, Platform: DivingTurtle }], Turtle), // 5
-  new SafeLane(),                                                                       // 6
-  new RoadLane(-1, 0.45, 16, [{ x: 0, w: 2 }, { x: 7, w: 2 }], 'truck'),                // 7
-  new RoadLane( 1, 0.9,  16, [{ x: 3, w: 1 }], 'car_white'),                            // 8  un carro rápido
-  new RoadLane(-1, 0.6,  15, [{ x: 0, w: 1 }, { x: 5, w: 1 }, { x: 9, w: 1 }], 'car_pink'),  // 9
-  new RoadLane( 1, 0.45, 15, [{ x: 0, w: 1 }, { x: 4, w: 1 }, { x: 8, w: 1 }], 'bulldozer'), // 10
-  new RoadLane(-1, 0.5,  15, [{ x: 0, w: 1 }, { x: 4, w: 1 }, { x: 8, w: 1 }], 'car_yellow'), // 11
-  new SafeLane(),                                                                       // 12
+const PLATAFORMAS = {
+  Log: () => (typeof Log !== 'undefined' ? Log : null),
+  Turtle: () => (typeof Turtle !== 'undefined' ? Turtle : null),
+  DivingTurtle: () => (typeof DivingTurtle !== 'undefined' ? DivingTurtle : null),
+}
+
+const LEVEL = [
+  { tipo: 'home', holes: [0, 3, 6, 9, 12] },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.35,
+    loopCells: 18,
+    pattern: [
+      { x: 0, w: 4 },
+      { x: 6, w: 4 },
+      { x: 12, w: 4 },
+    ],
+  },
+  {
+    tipo: 'river',
+    dir: -1,
+    speed: 0.45,
+    loopCells: 17,
+    pattern: [
+      { x: 0, w: 2 },
+      { x: 4, w: 2, Platform: 'DivingTurtle' },
+      { x: 9, w: 2 },
+      { x: 13, w: 2 },
+    ],
+    platform: 'Turtle',
+  },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.6,
+    loopCells: 20,
+    pattern: [
+      { x: 0, w: 6 },
+      { x: 9, w: 6 },
+    ],
+  },
+  {
+    tipo: 'river',
+    dir: 1,
+    speed: 0.4,
+    loopCells: 17,
+    pattern: [
+      { x: 0, w: 3 },
+      { x: 5, w: 3 },
+      { x: 10, w: 3 },
+    ],
+  },
+  {
+    tipo: 'river',
+    dir: -1,
+    speed: 0.35,
+    loopCells: 17,
+    pattern: [
+      { x: 0, w: 3 },
+      { x: 5, w: 3 },
+      { x: 10, w: 3, Platform: 'DivingTurtle' },
+    ],
+    platform: 'Turtle',
+  },
+  { tipo: 'safe' },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.45,
+    loopCells: 16,
+    pattern: [
+      { x: 0, w: 2 },
+      { x: 7, w: 2 },
+    ],
+    sprite: 'truck',
+  },
+  {
+    tipo: 'road',
+    dir: 1,
+    speed: 0.9,
+    loopCells: 16,
+    pattern: [{ x: 3, w: 1 }],
+    sprite: 'car_white',
+  },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.6,
+    loopCells: 15,
+    pattern: [
+      { x: 0, w: 1 },
+      { x: 5, w: 1 },
+      { x: 9, w: 1 },
+    ],
+    sprite: 'car_pink',
+  },
+  {
+    tipo: 'road',
+    dir: 1,
+    speed: 0.45,
+    loopCells: 15,
+    pattern: [
+      { x: 0, w: 1 },
+      { x: 4, w: 1 },
+      { x: 8, w: 1 },
+    ],
+    sprite: 'bulldozer',
+  },
+  {
+    tipo: 'road',
+    dir: -1,
+    speed: 0.5,
+    loopCells: 15,
+    pattern: [
+      { x: 0, w: 1 },
+      { x: 4, w: 1 },
+      { x: 8, w: 1 },
+    ],
+    sprite: 'car_yellow',
+  },
+  { tipo: 'safe' },
 ]
 
+function resolverPlataforma(nombre) {
+  if (typeof nombre !== 'string') return nombre
+  const resolver = PLATAFORMAS[nombre]
+  if (resolver == null) throw new Error(`Plataforma desconocida: ${nombre}`)
+  return resolver()
+}
+
+function buildLanes() {
+  return LEVEL.map((spec, row) => {
+    let lane
+    if (spec.tipo === 'safe') lane = new SafeLane()
+    else if (spec.tipo === 'home') lane = new HomeLane(spec.holes)
+    else if (spec.tipo === 'river')
+      lane = new RiverLane(
+        spec.dir,
+        spec.speed,
+        spec.loopCells,
+        spec.pattern.map((e) => ({
+          ...e,
+          Platform: e.Platform ? resolverPlataforma(e.Platform) : undefined,
+        })),
+        resolverPlataforma(spec.platform || 'Log'),
+      )
+    else lane = new RoadLane(spec.dir, spec.speed, spec.loopCells, spec.pattern, spec.sprite)
+    lane.build(row)
+    return lane
+  })
+}
 
 class Game {
   constructor() {
@@ -47,47 +187,52 @@ class Game {
     this.score = 0
     this.highScore = loadHighScore()
     this.frog = null
-    this.lanes = LANES
+    this.lanes = buildLanes()
     this.menu = new Menu()
     this.setState(GAME_STATES.MENU)
   }
 
-  // Único punto donde cambia el estado de la partida.
+  /**
+   * Cambia el estado de la partida y reinicia el contador de frames del estado.
+   * @param {string} next - Estado destino (GAME_STATES.*).
+   * @returns {void}
+   */
   setState(next) {
     this.state = next
     this.stateFrames = 0
     this.playStateMusic()
   }
 
-  // DYING no cambia la música; GameOver suena una vez, al ganar o al perder.
   playStateMusic() {
-    if (this.state == GAME_STATES.MENU)
-      playMusic('HomeScreen')
-    else if (this.state == GAME_STATES.PLAYING)
-      playMusic('MainSoundtrack')
-    else if (this.isOver())
-      playMusic('GameOver', false)
+    if (this.state == GAME_STATES.MENU) playMusic('HomeScreen')
+    else if (this.state == GAME_STATES.PLAYING) playMusic('MainSoundtrack')
+    else if (this.isOver()) playMusic('GameOver', false)
   }
 
+  /**
+   * Aplica una entrada del jugador a la partida según el estado actual.
+   * @param {string} input - Uno de INPUT.UP/DOWN/LEFT/RIGHT/SELECT/OTHER.
+   * @returns {void}
+   */
   handleInput(input) {
     if (this.state == GAME_STATES.MENU) {
-      if (this.menu.handleInput(input) == MENU_ACTION.PLAY)
-        this.startGame()
+      if (this.menu.handleInput(input) == MENU_ACTION.PLAY) this.startGame()
     } else if (this.isOver()) {
-      if (input == INPUT.SELECT)
-        this.returnToMenu()
+      if (input == INPUT.SELECT) this.returnToMenu()
     } else if (this.state == GAME_STATES.PLAYING) {
       const direction = DIRECTIONS[input]
-      if (direction != null && this.frog.move(direction))
-        playSound('Hop')
+      if (direction != null && this.frog.move(direction)) playSound('Hop')
     }
   }
 
-  // El orden es exigido: frog.update() lee el ridingLog que acaba de fijar
-  // checkCollisions(); así rana y tronco se desplazan lo mismo en el frame.
+  /**
+   * Avanza la partida un frame. Invariante: mientras el estado sea PLAYING,
+   * updatePlaying() ejecuta tickTimer → awardRowPoints → checkCollisions →
+   * lanes.update → frog.update, en ese orden.
+   * @returns {void}
+   */
   update() {
     this.stateFrames++
-    // El aviso de fin se ve un rato y la partida vuelve sola al menú (Enter lo adelanta).
     if (this.isOver() && this.stateFrames >= END_SCREEN_FRAMES) {
       this.returnToMenu()
       return
@@ -96,41 +241,35 @@ class Game {
       this.updateDying()
       return
     }
-    if (this.state != GAME_STATES.PLAYING)
-      return
+    if (this.isPlaying()) this.updatePlaying()
+  }
 
+  updatePlaying() {
     this.tickTimer()
-    if (this.state != GAME_STATES.PLAYING)
-      return
-
+    if (!this.isPlaying()) return
     this.awardRowPoints()
     this.checkCollisions()
-    if (this.state != GAME_STATES.PLAYING)
-      return
-
-    for (const lane of this.lanes)
-      lane.update()
-
+    if (!this.isPlaying()) return
+    for (const lane of this.lanes) lane.update()
     this.frog.update()
   }
 
-  // Sin reloj, puntos ni colisiones: solo corre la animación y el tráfico sigue moviéndose.
+  isPlaying() {
+    return this.state == GAME_STATES.PLAYING
+  }
+
   updateDying() {
-    for (const lane of this.lanes)
-      lane.update()
+    for (const lane of this.lanes) lane.update()
 
     this.frog.update()
-    if (this.frog.deathFinished())
-      this.loseLife()
+    if (this.frog.deathFinished()) this.loseLife()
   }
 
   tickTimer() {
     const wasLow = this.isTimeLow()
     this.timeLeft -= 1
-    if (!wasLow && this.isTimeLow())
-      playSound('TimeWarning')
-    if (this.timeLeft <= 0)
-      this.killFrog(FROG_DEATH.TIME)
+    if (!wasLow && this.isTimeLow()) playSound('TimeWarning')
+    if (this.timeLeft <= 0) this.killFrog(FROG_DEATH.TIME)
   }
 
   isTimeLow() {
@@ -153,6 +292,12 @@ class Game {
     }
   }
 
+  /**
+   * Suma puntos al marcador, persiste el récord si se supera y concede la vida
+   * extra una única vez al alcanzar EXTRA_LIFE_SCORE.
+   * @param {number} points - Puntos a sumar (puede ser 0).
+   * @returns {void}
+   */
   addScore(points) {
     this.score += points
     if (this.score > this.highScore) {
@@ -173,22 +318,17 @@ class Game {
 
     background(COLORS.WATER)
 
-    // El tablero se desplaza para dejar sitio a la barra superior del HUD; así la lógica
-    // sigue usando coordenadas del tablero (y = 0 es la fila HOME).
     push()
     translate(0, HUD_TOP)
     this.drawBoard()
-    // Al ganar, la rana ya se ve dentro de su meta (HomeLane).
-    if (this.state != GAME_STATES.WON)
-      this.frog.draw()
+    if (this.state != GAME_STATES.WON) this.frog.draw()
     pop()
 
     this.drawHUD()
   }
 
   drawBoard() {
-    for (const lane of this.lanes)
-      lane.draw()
+    for (const lane of this.lanes) lane.draw()
   }
 
   drawHUD() {
@@ -203,19 +343,16 @@ class Game {
     noStroke()
     fill(COLORS.ROAD)
     rect(0, bottomY, BOARD_W, HUD_BOTTOM)
-    for (let i = 0; i < this.lives; i++)
-      drawSprite('life', i * CELL / 2, bottomY)
+    for (let i = 0; i < this.lives; i++) drawSprite('life', (i * CELL) / 2, bottomY)
 
-    // La barra se encoge hacia la derecha, pegada a la etiqueta TIME.
     const barRight = BOARD_W - 2 * CELL
-    const barWidth = 7 * CELL * this.timeLeft / (TIME_PER_LIFE * FPS)
+    const barWidth = (7 * CELL * this.timeLeft) / (TIME_PER_LIFE * FPS)
     fill(this.isTimeLow() ? COLORS.TIME_BAR_LOW : COLORS.TIME_BAR)
     rect(barRight - barWidth, bottomY + CELL / 2, barWidth, CELL / 2)
     drawText('TIME', barRight, bottomY + CELL / 2, FONT_COLORS.YELLOW)
 
     const message = this.stateMessage()
     if (message != null) {
-      // Sobre la mediana (fila 6), donde el arcade muestra sus avisos.
       const middleY = HUD_TOP + 6 * CELL
       const width = message.length * FONT_SIZE
       fill(COLORS.ROAD)
@@ -231,12 +368,9 @@ class Game {
     return null
   }
 
-  // Único escritor de frog.ridingLog: cada fila solo consulta con Lane.rideFor().
   checkCollisions() {
-    if (!this.frog.alive)
-      return
+    if (!this.frog.alive) return
 
-    // Solo puede salir del tablero arrastrada por un tronco
     const centerX = this.frog.centerX()
     if (centerX < 0 || centerX > BOARD_W) {
       this.killFrog(FROG_DEATH.WATER)
@@ -254,13 +388,17 @@ class Game {
       playSound('Homed')
       this.respawnFrog()
     } else if (result == FROG_RESULT.WIN) {
-      // Victoria: la decide HomeLane (conoce los agujeros); la rana no reaparece
       this.addScore(HOLE_POINTS + this.timeBonus() + lane.takeBonus() + WIN_POINTS)
       this.setState(GAME_STATES.WON)
     }
   }
 
-  // La vida se descuenta al terminar la animación (updateDying()), no al morir.
+  /**
+   * Mata a la rana con la causa indicada, reproduce el sonido correspondiente y
+   * pasa la partida a DYING. Única ruta hacia la animación de muerte.
+   * @param {string} cause - FROG_DEATH.ROAD | WATER | TIME.
+   * @returns {void}
+   */
   killFrog(cause) {
     this.frog.die(cause)
     playSound(DEATH_SOUNDS[cause])
@@ -297,8 +435,7 @@ class Game {
     this.lives = START_LIVES
     this.score = 0
     this.extraLifeAwarded = false
-    for (let row = 0; row < this.lanes.length; row++)
-      this.lanes[row].build(row)
+    this.lanes = buildLanes()
     this.respawnFrog()
   }
 }
